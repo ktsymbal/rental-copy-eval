@@ -3,12 +3,13 @@
 import json
 
 import pytest
-from inspect_ai.model import ModelName, ModelOutput
+from inspect_ai.model import ModelName, ModelOutput, get_model
+from inspect_ai.model._model import init_model_roles
 from inspect_ai.scorer import Target
 from inspect_ai.solver import TaskState
 
-from src.scorers import format_score
-from tests.test_schema import CANONICAL_COPY
+from src.scorers import format_score, faithfulness_score
+from tests.test_schema import CANONICAL_COPY, CANONICAL_PROPERTY
 
 
 def _state(completion: str) -> TaskState:
@@ -135,3 +136,216 @@ class TestFormatScoreShape:
         assert score.metadata is not None
         assert isinstance(score.metadata.get("errors"), list)
         assert len(score.metadata["errors"]) >= 1
+
+
+# ---------------------------------------------------------------------------
+# Faithfulness scorer tests
+# ---------------------------------------------------------------------------
+
+
+def _claim_json(claim: str, section: str = "about") -> dict:
+    return {"claim": claim, "section": section}
+
+
+def _verdict_json(verdict: str = "supported", reason: str = "found in source") -> str:
+    return json.dumps({"verdict": verdict, "reason": reason})
+
+
+def _judge(*outputs: str):
+    """Build a mockllm model that emits outputs in sequence."""
+    return get_model(
+        "mockllm/model",
+        custom_outputs=[ModelOutput.from_content("mockllm", o) for o in outputs],
+    )
+
+
+def _state_with_property(completion: str, property_dict: dict | None = None) -> TaskState:
+    prop = property_dict if property_dict is not None else CANONICAL_PROPERTY
+    return TaskState(
+        model=ModelName("mockllm/model"),
+        sample_id=1,
+        epoch=1,
+        input="",
+        messages=[],
+        output=ModelOutput(completion=completion),
+        metadata={"property": prop, "archetype": "dense", "mention_keys": []},
+    )
+
+
+@pytest.fixture
+def faith_scorer():
+    return faithfulness_score()
+
+
+@pytest.mark.asyncio
+class TestFaithfulnessScoreHappyPath:
+    async def test_all_supported_score_1(self, faith_scorer):
+        claims = [
+            _claim_json("sleeps 6 guests", "about"),
+            _claim_json("located in Marbella", "about"),
+            _claim_json("has a private pool", "highlights"),
+        ]
+        extract_out = json.dumps(claims)
+        verdicts = [_verdict_json("supported")] * 3
+        judge = _judge(extract_out, *verdicts)
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        assert score.value == 1.0
+        assert len(score.metadata["claims"]) == 3
+        assert all(v["verdict"] == "supported" for v in score.metadata["verdicts"])
+
+    async def test_explanation_contains_ratio(self, faith_scorer):
+        claims = [_claim_json("has Wifi")]
+        judge = _judge(json.dumps(claims), _verdict_json("supported"))
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        assert "1/1" in score.explanation
+
+
+@pytest.mark.asyncio
+class TestFaithfulnessScoreHallucination:
+    async def test_one_unsupported_reduces_score(self, faith_scorer):
+        claims = [
+            _claim_json("has Wifi", "amenities"),
+            _claim_json("has helicopter pad", "highlights"),
+            _claim_json("sleeps 6", "about"),
+        ]
+        verdicts = [
+            _verdict_json("supported"),
+            _verdict_json("unsupported", "helicopter pad not in source"),
+            _verdict_json("supported"),
+        ]
+        judge = _judge(json.dumps(claims), *verdicts)
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        assert abs(score.value - 2 / 3) < 1e-9
+
+    async def test_hallucinated_claim_in_verdicts_metadata(self, faith_scorer):
+        claims = [_claim_json("has spa", "highlights")]
+        verdict = _verdict_json("unsupported", "no spa in source")
+        judge = _judge(json.dumps(claims), verdict)
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        verdicts = score.metadata["verdicts"]
+        assert any(v["verdict"] == "unsupported" for v in verdicts)
+        assert any("spa" in v["reason"] for v in verdicts)
+
+
+@pytest.mark.asyncio
+class TestFaithfulnessScoreConflictingReviews:
+    async def test_description_and_review_grounded_claims_both_supported(self, faith_scorer):
+        prop = {
+            **CANONICAL_PROPERTY,
+            "description": {
+                "name": "Test",
+                "headline": "Quiet retreat",
+                "description": "<p>Quiet neighborhood.</p>",
+            },
+            "reviews": ["Noisy area at night", "Very lively after dark"],
+        }
+        claims = [
+            _claim_json("quiet neighborhood", "about"),
+            _claim_json("lively after dark", "about"),
+        ]
+        verdicts = [_verdict_json("supported"), _verdict_json("supported")]
+        judge = _judge(json.dumps(claims), *verdicts)
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY), prop)
+        score = await faith_scorer(state, _TARGET)
+        assert score.value == 1.0
+
+
+@pytest.mark.asyncio
+class TestFaithfulnessScoreNoDescription:
+    async def test_unsupported_claim_when_description_empty(self, faith_scorer):
+        prop = {
+            **CANONICAL_PROPERTY,
+            "description": {"name": "Test", "headline": "Place", "description": ""},
+        }
+        claims = [_claim_json("cozy mountain retreat", "about")]
+        verdict = _verdict_json("unsupported", "no description to support claim")
+        judge = _judge(json.dumps(claims), verdict)
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY), prop)
+        score = await faith_scorer(state, _TARGET)
+        assert score.value < 1.0
+
+
+@pytest.mark.asyncio
+class TestFaithfulnessScoreHtmlRich:
+    async def test_html_property_does_not_crash_scorer(self, faith_scorer):
+        prop = {
+            **CANONICAL_PROPERTY,
+            "description": {
+                "name": "Test",
+                "headline": "Luxurious villa",
+                "description": "<ul><li>Private pool</li><li>Ocean views</li></ul><p>Modern interiors.</p>",
+            },
+        }
+        claims = [_claim_json("has private pool", "highlights")]
+        verdict = _verdict_json("supported")
+        judge = _judge(json.dumps(claims), verdict)
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY), prop)
+        score = await faith_scorer(state, _TARGET)
+        assert score.value == 1.0
+        assert score.metadata is not None
+
+
+@pytest.mark.asyncio
+class TestFaithfulnessScoreEdgeCases:
+    async def test_empty_extraction_returns_zero(self, faith_scorer):
+        judge = _judge(json.dumps([]))
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        assert score.value == 0.0
+        assert score.metadata["claims"] == []
+
+    async def test_malformed_extraction_json_returns_zero(self, faith_scorer):
+        judge = _judge("not valid json at all")
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        assert score.value == 0.0
+        assert score.metadata["stage"] == "extract"
+        assert "raw" in score.metadata
+
+    async def test_malformed_verdict_returns_zero(self, faith_scorer):
+        claims = [
+            _claim_json("has Wifi", "amenities"),
+            _claim_json("has pool", "highlights"),
+        ]
+        judge = _judge(
+            json.dumps(claims),
+            _verdict_json("supported"),
+            "not valid json",
+        )
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        assert score.value == 0.0
+        assert score.metadata["stage"] == "verify"
+        assert "raw" in score.metadata
+
+
+@pytest.mark.asyncio
+class TestFaithfulnessScoreShape:
+    async def test_metadata_is_json_serializable(self, faith_scorer):
+        claims = [_claim_json("sleeps 6", "about"), _claim_json("has Wifi", "amenities")]
+        verdicts = [_verdict_json("supported"), _verdict_json("unsupported", "no Wifi listed")]
+        judge = _judge(json.dumps(claims), *verdicts)
+        init_model_roles({"grader": judge})
+        state = _state_with_property(json.dumps(CANONICAL_COPY))
+        score = await faith_scorer(state, _TARGET)
+        dumped = json.dumps(score.metadata)
+        loaded = json.loads(dumped)
+        assert isinstance(loaded["claims"], list)
+        assert isinstance(loaded["verdicts"], list)
+        for v in loaded["verdicts"]:
+            assert "verdict" in v
+            assert "reason" in v

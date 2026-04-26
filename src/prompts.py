@@ -1,10 +1,44 @@
-"""Generation and judge prompts as constants.
+"""Prompt constants used by scorers and the generation pipeline."""
 
-This module holds prompt strings only — no logic. The notebook imports and
-displays them so readers see the content in reading flow; `src/scorers.py`
-takes them as parameters; `evals/listing_copy.py` wires them into the task.
+FAITHFULNESS_CLAIM_EXTRACTION_PROMPT = """\
+You will be given marketing copy for a vacation rental, organised into
+four sections: hero_headline, highlights, about, amenities_descriptions.
+Extract every concrete factual claim the copy makes about the property
+itself — its location, capacity, amenities, policies, character, or
+guest experience.
 
-Constants are added by their owning ADRs (rubric design, faithfulness scorer,
-coverage scorer, etc.). Defining placeholder strings here would pre-commit
-naming choices that future ADRs should make.
+Rules:
+- One claim per item. Decompose compound sentences into atomic claims.
+- Skip subjective/opinion phrasing that makes no factual assertion
+  ("a lovely retreat", "perfect for relaxing").
+- Tag each claim with the section it came from.
+
+Return JSON: [{{"claim": "...", "section": "headline|highlights|about|amenities"}}]
+
+Marketing copy:
+{copy}
+"""
+
+FAITHFULNESS_CLAIM_VERIFICATION_PROMPT = """\
+You are verifying whether a single factual claim about a vacation rental
+is supported by the property's source record.
+
+The source is the entire property record below (JSON): structured fields,
+the description text, reviews, and review aggregates. Any part of the
+source can support a claim — for example, a claim about guest sentiment
+("loved by visitors") is supported if the reviews substantiate it.
+
+A claim is "supported" only if the source contains explicit information
+confirming it. Anything not directly supported is "unsupported" — this
+includes claims contradicted by the source, claims about topics the
+source is silent on, and claims that require inference beyond what the
+source states.
+
+Property record (source):
+{property_json}
+
+Claim to verify:
+{claim}
+
+Return JSON: {{"verdict": "supported" | "unsupported", "reason": "..."}}
 """
