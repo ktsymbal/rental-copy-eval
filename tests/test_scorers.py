@@ -8,7 +8,7 @@ from inspect_ai.model._model import init_model_roles
 from inspect_ai.scorer import Target
 from inspect_ai.solver import TaskState
 
-from src.scorers import format_score, faithfulness_score
+from src.scorers import coverage_score, faithfulness_score, format_score
 from tests.test_schema import CANONICAL_COPY, CANONICAL_PROPERTY
 
 
@@ -349,3 +349,27 @@ class TestFaithfulnessScoreShape:
         for v in loaded["verdicts"]:
             assert "verdict" in v
             assert "reason" in v
+
+
+_COVERAGE_TARGET = Target(target="Mentions: ocean; hot tub; sleeps 8")
+
+
+@pytest.mark.asyncio
+class TestCoverageScore:
+    async def test_grade_c(self):
+        scorer_fn = coverage_score(model=_judge("Walking through each key… GRADE: C"))
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await scorer_fn(state, _COVERAGE_TARGET)
+        assert score.value == "C"
+
+    async def test_grade_p(self):
+        scorer_fn = coverage_score(model=_judge("Mentioned ocean but not hot tub. GRADE: P"))
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await scorer_fn(state, _COVERAGE_TARGET)
+        assert score.value == "P"
+
+    async def test_grade_i(self):
+        scorer_fn = coverage_score(model=_judge("None of the keys found. GRADE: I"))
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await scorer_fn(state, _COVERAGE_TARGET)
+        assert score.value == "I"

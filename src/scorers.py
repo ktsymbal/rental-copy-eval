@@ -8,11 +8,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ValidationError
 
-from inspect_ai.model import GenerateConfig, get_model
-from inspect_ai.scorer import Score, Target, mean, scorer
+from inspect_ai.model import GenerateConfig, Model, get_model
+from inspect_ai.scorer import Score, Target, accuracy, mean, model_graded_fact, scorer, stderr
 from inspect_ai.solver import TaskState
 
 from src.prompts import (
+    COVERAGE_JUDGE_INSTRUCTIONS,
     FAITHFULNESS_CLAIM_EXTRACTION_PROMPT,
     FAITHFULNESS_CLAIM_VERIFICATION_PROMPT,
 )
@@ -41,6 +42,23 @@ def format_score():
         return Score(value=1.0, explanation="output is well-formed")
 
     return score
+
+
+@scorer(metrics=[accuracy(), stderr()])
+def coverage_score(model: str | Model = "anthropic/claude-haiku-4-5"):
+    """Score whether required mention keys appear in the generated copy.
+
+    Wraps `model_graded_fact` with custom partial-credit instructions
+    (C/P/I); judge model defaults to `anthropic/claude-haiku-4-5`.
+    `model` is overridable so tests can inject `mockllm`.
+    """
+
+    return model_graded_fact(
+        partial_credit=True,
+        instructions=COVERAGE_JUDGE_INSTRUCTIONS,
+        model=model,
+    )
+
 
 class Claim(BaseModel):
     claim: str

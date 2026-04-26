@@ -42,3 +42,24 @@ Claim to verify:
 
 Return JSON: {{"verdict": "supported" | "unsupported", "reason": "..."}}
 """
+
+COVERAGE_JUDGE_INSTRUCTIONS = """\
+The criterion lists required mention keys separated by semicolons
+(format: "Mentions: key1; key2; key3"). Assess whether each key
+appears in the submitted answer.
+
+A key is considered present if the submission mentions it by name or
+by clear paraphrase — a reader would understand the copy to be
+referring to that key. Synonyms and natural language restatements
+count; the key need not appear verbatim.
+
+Grade using the following scale:
+  C (correct)   — every key in the criterion is present.
+  P (partial)   — at least one key is present, but not all.
+  I (incorrect) — no key from the criterion is present.
+
+Work through each key in order, noting whether it is present and
+what evidence (quote or paraphrase) supports your conclusion. Then
+end with your grade on its own line in the format: GRADE: C, GRADE: P,
+or GRADE: I.\
+"""
