@@ -8,7 +8,13 @@ from inspect_ai.model._model import init_model_roles
 from inspect_ai.scorer import Target
 from inspect_ai.solver import TaskState
 
-from src.scorers import coverage_score, faithfulness_score, format_score
+from src.scorers import (
+    _scan_banned_phrases,
+    coverage_score,
+    faithfulness_score,
+    format_score,
+    voice_score,
+)
 from tests.test_schema import CANONICAL_COPY, CANONICAL_PROPERTY
 
 
@@ -136,11 +142,6 @@ class TestFormatScoreShape:
         assert score.metadata is not None
         assert isinstance(score.metadata.get("errors"), list)
         assert len(score.metadata["errors"]) >= 1
-
-
-# ---------------------------------------------------------------------------
-# Faithfulness scorer tests
-# ---------------------------------------------------------------------------
 
 
 def _claim_json(claim: str, section: str = "about") -> dict:
@@ -373,3 +374,159 @@ class TestCoverageScore:
         state = _state(json.dumps(CANONICAL_COPY))
         score = await scorer_fn(state, _COVERAGE_TARGET)
         assert score.value == "I"
+
+
+def _criterion_json(score: int, reason: str = "ok") -> str:
+    return json.dumps({"score": score, "reason": reason})
+
+
+@pytest.fixture
+def voice_scorer():
+    return voice_score()
+
+
+class TestScanBannedPhrases:
+    def test_superlative_hit(self):
+        hits = _scan_banned_phrases("The stunning views make this property special.")
+        assert any(p == "stunning" for _, p in hits)
+        assert any(c == "superlative" for c, _ in hits)
+
+    def test_cliche_hit(self):
+        hits = _scan_banned_phrases("A true home away from home experience.")
+        assert any(p == "home away from home" for _, p in hits)
+
+    def test_weasel_hit(self):
+        hits = _scan_banned_phrases("The apartment offers a wide range of amenities.")
+        assert any(p == "a wide range of" for _, p in hits)
+
+    def test_no_hits_on_clean_text(self):
+        hits = _scan_banned_phrases("A quiet villa with ocean views and a private pool.")
+        assert hits == []
+
+    def test_case_insensitive(self):
+        hits = _scan_banned_phrases("STUNNING views from every window.")
+        assert any(p == "stunning" for _, p in hits)
+
+    def test_word_boundary_no_false_positive(self):
+        # "breathtaking" as prefix of "breathtakingly" — \b should prevent match
+        hits = _scan_banned_phrases("The architecture is breathtakingly unique.")
+        assert not any(p == "breathtaking" for _, p in hits)
+
+    def test_multiple_hits_different_categories(self):
+        hits = _scan_banned_phrases("Truly stunning and absolutely breathtaking.")
+        categories = {c for c, _ in hits}
+        assert "superlative" in categories
+        assert "weasel" in categories
+
+
+@pytest.mark.asyncio
+class TestVoiceScoreHappyPath:
+    async def test_perfect_scores_no_hits(self, voice_scorer):
+        judge = _judge(_criterion_json(4), _criterion_json(4))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await voice_scorer(state, _TARGET)
+        assert score.value == pytest.approx(1.0)
+
+    async def test_split_scores_tone4_spec1_no_hits(self, voice_scorer):
+        judge = _judge(_criterion_json(4), _criterion_json(1))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await voice_scorer(state, _TARGET)
+        # judge_mean = ((4-1)/3 + (1-1)/3) / 2 = (1.0 + 0.0) / 2 = 0.5
+        assert score.value == pytest.approx(0.5)
+
+    async def test_mid_scores_no_hits(self, voice_scorer):
+        judge = _judge(_criterion_json(3), _criterion_json(3))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await voice_scorer(state, _TARGET)
+        # judge_mean = ((3-1)/3 + (3-1)/3) / 2 = (2/3 + 2/3) / 2 = 2/3
+        assert score.value == pytest.approx(2 / 3)
+
+
+@pytest.mark.asyncio
+class TestVoiceScoreRegexPenalty:
+    async def test_one_hit_subtracts_penalty(self, voice_scorer):
+        copy_with_hit = _copy_with(about=CANONICAL_COPY["about"] + " The stunning infinity pool.")
+        judge = _judge(_criterion_json(4), _criterion_json(4))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(copy_with_hit))
+        score = await voice_scorer(state, _TARGET)
+        # judge_mean = 1.0; penalty = 0.2 * 1 = 0.2; final = 0.8
+        assert score.value == pytest.approx(0.8)
+
+    async def test_many_hits_floor_at_zero(self, voice_scorer):
+        # 5 banned phrases → penalty = 1.0 → floored at 0
+        extra = " stunning breathtaking spectacular unforgettable truly"
+        copy_with_many = _copy_with(about=CANONICAL_COPY["about"] + extra)
+        judge = _judge(_criterion_json(4), _criterion_json(4))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(copy_with_many))
+        score = await voice_scorer(state, _TARGET)
+        assert score.value == 0.0
+
+    async def test_hits_in_highlights_section_register(self, voice_scorer):
+        copy_with_highlight_hit = _copy_with(
+            highlights=[
+                "Stunning ocean views from every terrace",
+                "Walking distance to the old town",
+                "Private heated pool for six",
+            ]
+        )
+        judge = _judge(_criterion_json(4), _criterion_json(4))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(copy_with_highlight_hit))
+        score = await voice_scorer(state, _TARGET)
+        assert score.value == pytest.approx(0.8)
+        assert score.metadata["regex_hits"]
+
+
+@pytest.mark.asyncio
+class TestVoiceScoreFailurePaths:
+    async def test_malformed_tone_json_returns_zero(self, voice_scorer):
+        judge = _judge("not valid json", _criterion_json(4))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await voice_scorer(state, _TARGET)
+        assert score.value == 0.0
+        assert score.metadata["stage"] == "tone"
+        assert "raw" in score.metadata
+
+    async def test_malformed_specificity_json_returns_zero(self, voice_scorer):
+        judge = _judge(_criterion_json(4), "not valid json")
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await voice_scorer(state, _TARGET)
+        assert score.value == 0.0
+        assert score.metadata["stage"] == "specificity"
+        assert "raw" in score.metadata
+
+
+@pytest.mark.asyncio
+class TestVoiceScoreMetadata:
+    async def test_metadata_has_required_keys(self, voice_scorer):
+        judge = _judge(_criterion_json(3, "warm tone"), _criterion_json(2, "too generic"))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await voice_scorer(state, _TARGET)
+        md = score.metadata
+        assert "regex_hits" in md
+        assert "tone_score" in md
+        assert "tone_reason" in md
+        assert "specificity_score" in md
+        assert "specificity_reason" in md
+        assert "judge_mean" in md
+
+    async def test_metadata_values_match_inputs(self, voice_scorer):
+        judge = _judge(_criterion_json(3, "warm"), _criterion_json(4, "anchored"))
+        init_model_roles({"grader": judge})
+        state = _state(json.dumps(CANONICAL_COPY))
+        score = await voice_scorer(state, _TARGET)
+        assert score.metadata["tone_score"] == 3
+        assert score.metadata["specificity_score"] == 4
+        assert score.metadata["tone_reason"] == "warm"
+        assert score.metadata["specificity_reason"] == "anchored"
+        assert score.metadata["judge_mean"] == pytest.approx(
+            ((3 - 1) / 3 + (4 - 1) / 3) / 2
+        )

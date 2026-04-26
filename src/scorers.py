@@ -1,9 +1,11 @@
-"""Inspect AI @scorer definitions: faithfulness, coverage, format, style."""
+"""Inspect AI @scorer definitions: faithfulness, coverage, format, voice."""
 
 from __future__ import annotations
 
 import asyncio
 import json
+import re
+from pathlib import Path
 from typing import Literal
 
 from pydantic import BaseModel, ValidationError
@@ -16,6 +18,8 @@ from src.prompts import (
     COVERAGE_JUDGE_INSTRUCTIONS,
     FAITHFULNESS_CLAIM_EXTRACTION_PROMPT,
     FAITHFULNESS_CLAIM_VERIFICATION_PROMPT,
+    VOICE_SPECIFICITY_PROMPT,
+    VOICE_TONE_PROMPT,
 )
 from src.schema import GeneratedCopy, Property
 from src.source_text import html_to_markdown
@@ -169,6 +173,102 @@ def faithfulness_score():
             metadata={
                 "claims": [c.model_dump() for c in claims],
                 "verdicts": [v.model_dump() for v in verdicts],
+            },
+        )
+
+    return score
+
+
+# ---------------------------------------------------------------------------
+# Voice scorer
+# ---------------------------------------------------------------------------
+
+VOICE_PER_HIT_PENALTY: float = 0.2
+
+_BANNED_PHRASES_PATH = Path(__file__).parent.parent / "data" / "banned_phrases.json"
+
+
+def _load_banned_phrases() -> dict[str, list[str]]:
+    return json.loads(_BANNED_PHRASES_PATH.read_text())
+
+
+_BANNED_PHRASES: dict[str, list[str]] = _load_banned_phrases()
+
+_VOICE_REGEX_BY_CATEGORY: dict[str, re.Pattern[str]] = {
+    category: re.compile(
+        "|".join(r"\b" + re.escape(phrase) + r"\b" for phrase in phrases),
+        re.IGNORECASE,
+    )
+    for category, phrases in _BANNED_PHRASES.items()
+}
+
+
+def _scan_banned_phrases(text: str) -> list[tuple[str, str]]:
+    hits: list[tuple[str, str]] = []
+    for category, pattern in _VOICE_REGEX_BY_CATEGORY.items():
+        for match in pattern.findall(text):
+            hits.append((category, match.lower()))
+    return hits
+
+
+class VoiceCriterionScore(BaseModel):
+    score: Literal[1, 2, 3, 4]
+    reason: str
+
+
+@scorer(metrics=[mean()])
+def voice_score():
+    """Score voice quality via regex pre-pass and two parallel judge calls.
+
+    Regex pre-pass: each banned-phrase hit subtracts VOICE_PER_HIT_PENALTY
+    from the judge mean, floored at 0. Two parallel judge calls grade tone
+    and specificity on a 1–4 scale; scores are normalised to [0, 1] and
+    averaged. Final score = max(0, judge_mean - penalty * hits).
+    """
+
+    async def score(state: TaskState, target: Target) -> Score:
+        completion = state.output.completion if state.output else ""
+        copy_text = _format_generated_copy(completion)
+        hits = _scan_banned_phrases(copy_text)
+
+        judge = get_model(role="grader", config=GenerateConfig(temperature=0))
+        tone_result, spec_result = await asyncio.gather(
+            judge.generate(VOICE_TONE_PROMPT.format(copy=copy_text)),
+            judge.generate(VOICE_SPECIFICITY_PROMPT.format(copy=copy_text)),
+        )
+
+        tone_raw = tone_result.completion
+        try:
+            tone = VoiceCriterionScore.model_validate_json(tone_raw)
+        except (ValidationError, ValueError):
+            return Score(
+                value=0.0,
+                explanation="tone parse failed",
+                metadata={"stage": "tone", "raw": tone_raw, "regex_hits": hits},
+            )
+
+        spec_raw = spec_result.completion
+        try:
+            spec = VoiceCriterionScore.model_validate_json(spec_raw)
+        except (ValidationError, ValueError):
+            return Score(
+                value=0.0,
+                explanation="specificity parse failed",
+                metadata={"stage": "specificity", "raw": spec_raw, "regex_hits": hits},
+            )
+
+        judge_mean = ((tone.score - 1) / 3 + (spec.score - 1) / 3) / 2
+        final = max(0.0, judge_mean - VOICE_PER_HIT_PENALTY * len(hits))
+        return Score(
+            value=final,
+            explanation=f"tone={tone.score} specificity={spec.score} hits={len(hits)}",
+            metadata={
+                "regex_hits": [{"category": c, "phrase": p} for c, p in hits],
+                "tone_score": tone.score,
+                "tone_reason": tone.reason,
+                "specificity_score": spec.score,
+                "specificity_reason": spec.reason,
+                "judge_mean": judge_mean,
             },
         )
 
