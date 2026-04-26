@@ -80,6 +80,16 @@ class _VerifyParseError(Exception):
         self.claim = claim
 
 
+def _strip_fences(text: str) -> str:
+    """Strip markdown code fences (```json ... ```) that some models wrap JSON in."""
+    stripped = text.strip()
+    if stripped.startswith("```"):
+        stripped = stripped.split("\n", 1)[-1]
+        if stripped.endswith("```"):
+            stripped = stripped[: stripped.rfind("```")]
+    return stripped.strip()
+
+
 def _format_generated_copy(completion: str) -> str:
     try:
         copy = GeneratedCopy.model_validate_json(completion)
@@ -103,7 +113,7 @@ async def _verify_one(judge, claim: Claim, property_json: str) -> Verdict:
     result = await judge.generate(prompt)
     raw = result.completion
     try:
-        return Verdict.model_validate_json(raw)
+        return Verdict.model_validate_json(_strip_fences(raw))
     except (ValidationError, ValueError, json.JSONDecodeError):
         raise _VerifyParseError(raw=raw, claim=claim)
 
@@ -135,7 +145,7 @@ def faithfulness_score():
         raw_extract = extract_result.completion
 
         try:
-            raw_claims = json.loads(raw_extract)
+            raw_claims = json.loads(_strip_fences(raw_extract))
             claims = [Claim.model_validate(c) for c in raw_claims]
         except (json.JSONDecodeError, ValidationError, TypeError) as e:
             return Score(
@@ -239,7 +249,7 @@ def voice_score():
 
         tone_raw = tone_result.completion
         try:
-            tone = VoiceCriterionScore.model_validate_json(tone_raw)
+            tone = VoiceCriterionScore.model_validate_json(_strip_fences(tone_raw))
         except (ValidationError, ValueError):
             return Score(
                 value=0.0,
@@ -249,7 +259,7 @@ def voice_score():
 
         spec_raw = spec_result.completion
         try:
-            spec = VoiceCriterionScore.model_validate_json(spec_raw)
+            spec = VoiceCriterionScore.model_validate_json(_strip_fences(spec_raw))
         except (ValidationError, ValueError):
             return Score(
                 value=0.0,

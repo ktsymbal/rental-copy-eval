@@ -7,6 +7,12 @@ __pycache__/
 .DS_Store
 
 CLAUDE.md
+docs/
 .claude/
 
 .idea/
+
+logs/*.eval
+!logs/canonical_*.eval
+logs/*.json
+!logs/canonical_*.json
