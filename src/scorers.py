@@ -14,7 +14,7 @@ from inspect_ai.model import GenerateConfig, Model, get_model
 from inspect_ai.scorer import Score, Target, accuracy, mean, model_graded_fact, scorer, stderr
 from inspect_ai.solver import TaskState
 
-from src.prompts import (
+from src.judge_prompts import (
     COVERAGE_JUDGE_INSTRUCTIONS,
     FAITHFULNESS_CLAIM_EXTRACTION_PROMPT,
     FAITHFULNESS_CLAIM_VERIFICATION_PROMPT,

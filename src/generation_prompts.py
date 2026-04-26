@@ -48,7 +48,7 @@ The *what* is there — short experiential lines, not a comprehensive inventory.
 Pick the most distinctive amenities; skip the obvious ones (WiFi, parking)
 unless they are unusually good or paired with something special.
 
-Nleot "coffee maker" but "Keurig with a starter pack of
+Not "coffee maker" but "Keurig with a starter pack of
 pods". One phrase plus one clause of context — what makes this version of the
 amenity worth noting.
 

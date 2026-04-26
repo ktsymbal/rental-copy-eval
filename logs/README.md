@@ -12,4 +12,4 @@ Opens the Inspect AI log viewer at `http://localhost:7575`. Alternatively, open 
 
 ## Human-readable mirror
 
-`canonical_run.json` is a JSON export of the canonical run for grep-able access without any tooling.
+`canonical_run_v1.json` is a JSON export of the canonical run — grep-able without any tooling.
