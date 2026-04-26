@@ -1,7 +1,10 @@
 from enum import StrEnum
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+ABOUT_WORD_BOUNDS = (80, 220)
+HEADLINE_WORD_BOUNDS = (4, 16)
 
 
 class AmenityCode(StrEnum):
@@ -108,3 +111,20 @@ class GeneratedCopy(BaseModel):
         list[Annotated[str, Field(min_length=1, max_length=120)]],
         Field(min_length=3, max_length=8),
     ]
+
+    @model_validator(mode="after")
+    def _check_word_counts(self) -> "GeneratedCopy":
+        if msg := _check_word_count(self.about, ABOUT_WORD_BOUNDS):
+            raise ValueError(f"about: {msg}")
+        if msg := _check_word_count(self.hero_headline, HEADLINE_WORD_BOUNDS):
+            raise ValueError(f"hero_headline: {msg}")
+        return self
+
+
+def _check_word_count(text: str, bounds: tuple[int, int]) -> str | None:
+    """Return an error message if `text`'s word count falls outside `bounds`, else None."""
+    words = len(text.split())
+    lo, hi = bounds
+    if lo <= words <= hi:
+        return None
+    return f"{words} words (target {lo}–{hi})"

@@ -41,7 +41,19 @@ CANONICAL_COPY: dict = {
         "Walking distance to Marbella's old town and beach",
         "Ideal for groups of up to six seeking privacy and sun",
     ],
-    "about": "Perched above the Costa del Sol, Sunset Villa offers three sun-drenched bedrooms and sweeping ocean views from every terrace.",
+    "about": (
+        "Perched above the Costa del Sol, Sunset Villa is a three-bedroom retreat where "
+        "every terrace catches the same sweep of ocean horizon. Mornings begin with espresso "
+        "from the Italian-style machine in the open kitchen, taken outside as the haze lifts "
+        "off the bay; afternoons stretch out on sun-warmed teak loungers beside the heated "
+        "private pool, with the old-town rooftops just visible past the pines. The villa "
+        "sleeps six in proper comfort — three king bedrooms, two ensuite — and the long "
+        "central living room turns naturally into the evening gathering point as the dining "
+        "doors slide open onto the upper terrace. Walking distance to Marbella's harbour and "
+        "the beach paseo means you can leave the car parked all week if you want to. The "
+        "space feels distinctly private without ever feeling remote, which is the trick "
+        "good villas pull off and lesser ones miss entirely."
+    ),
     "amenities_descriptions": [
         "Superfast broadband WiFi throughout",
         "Private heated pool exclusively for guests",
