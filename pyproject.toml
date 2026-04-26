@@ -1,0 +1,19 @@
+[project]
+name = "lodgify"
+version = "0.1.0"
+description = "Vacation rental content generation pipeline with evaluation suite"
+requires-python = ">=3.13"
+dependencies = [
+    "anthropic>=0.97.0",
+    "inspect-ai>=0.3.212",
+    "jupyter>=1.1.1",
+    "pandas>=3.0.2",
+    "pydantic>=2.9",
+    "pytest>=9.0.3",
+    "pytest-asyncio>=0.24",
+    "python-dotenv>=1.2.2",
+    "rich>=15.0.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
