@@ -1,0 +1,307 @@
+[
+  {
+    "property_id": 1,
+    "property_name": "Barceloneta Sky Penthouse",
+    "property_type": "NormalApartment",
+    "description": {
+      "name": "Barceloneta Sky Penthouse",
+      "headline": "Rooftop pool and panoramic city views, 200m from the beach.",
+      "description": "A four-bedroom penthouse on the 14th floor of a modern building, 200 metres from Barceloneta beach. The wraparound terrace gives you uninterrupted views of the Mediterranean on one side and the Sagrada Família spire on the other. The rooftop pool is exclusively for guests of this unit. Inside, the open-plan kitchen is equipped to chef standard: induction hob, integrated dishwasher, American-style fridge. The living area seats ten comfortably. Laundry is in-unit."
+    },
+    "amenities": [
+      "AirConditioning", "Balcony", "PrivatePool", "FullKitchen", "DishWasher",
+      "WashingMachine", "Dryer", "Wifi", "InternetBroadband", "SmartTV",
+      "CableTV", "CoffeeMaker", "Refrigerator", "SmokeDetector",
+      "CarbonMonoxideDetector", "Heating"
+    ],
+    "image_urls": [],
+    "reviews": [
+      "The rooftop pool was the highlight — we had it entirely to ourselves every morning. Views are exactly as shown.",
+      "Everything worked perfectly. The kitchen is genuinely well-equipped — we cooked big dinners every night without missing anything.",
+      "Location is unbeatable. Beach in two minutes, good restaurants downstairs. A bit noisy at night on the beach side, worth knowing.",
+      "Stunning views at sunset. The beds were comfortable and the AC kept everything cool during a very hot August.",
+      "Great for a group of ten. Everyone had space, the pool was clean, and the WiFi was fast even with multiple devices.",
+      "The elevator is a little slow but the apartment itself is impeccable. Would absolutely return.",
+      "Everything as advertised. The Barceloneta beach is literally a two-minute walk.",
+      "We celebrated a birthday here and it was perfect. The terrace at night with city lights was magical."
+    ],
+    "num_of_reviews": 8,
+    "average_review_score": 4.8,
+    "rental_info": {"max_guests": 10, "bedrooms": 4, "bathrooms": 3},
+    "location": {"city": "Barcelona", "country": "Spain", "latitude": 41.3818, "longitude": 2.1903},
+    "policies": {
+      "cancellation_policy": "Free cancellation up to 14 days before check-in.",
+      "payment_schedule": "50% due at booking, 50% due 30 days before arrival.",
+      "damage_deposit": "€500 deposit required, returned within 7 days of check-out."
+    },
+    "house_rules": {"check_in_time": "4 PM", "check_out_time": "11 AM"}
+  },
+  {
+    "property_id": 2,
+    "property_name": "Trevassack Cottage",
+    "property_type": "Cottage",
+    "description": {
+      "name": "Trevassack Cottage",
+      "headline": "A quiet two-bedroom cottage on the Cornish coast.",
+      "description": "Simple, well-kept cottage in a small village near the Lizard Peninsula. Sleeps four. Short drive to the beach."
+    },
+    "amenities": ["Wifi", "Heating", "Refrigerator", "CoffeeMaker"],
+    "image_urls": [],
+    "reviews": [],
+    "num_of_reviews": 0,
+    "average_review_score": 0.0,
+    "rental_info": {"max_guests": 4, "bedrooms": 2, "bathrooms": 1},
+    "location": {"city": "Helston", "country": "United Kingdom", "latitude": 50.0507, "longitude": -5.2719},
+    "policies": {
+      "cancellation_policy": "Non-refundable.",
+      "payment_schedule": "Full payment at booking.",
+      "damage_deposit": null
+    },
+    "house_rules": {"check_in_time": "3 PM", "check_out_time": "10 AM"}
+  },
+  {
+    "property_id": 3,
+    "property_name": "Casale Belvedere",
+    "property_type": "Villa",
+    "description": {
+      "name": "Casale Belvedere",
+      "headline": "A restored 15th-century stone villa amid Chianti vineyards, with an infinity pool overlooking rolling Tuscan hills.",
+      "description": "Casale Belvedere was built in 1487 and restored over eight years to preserve the original pietra serena stonework while adding modern heating, air conditioning, and a state-of-the-art kitchen. The infinity pool is cantilevered over the valley — at sunset it reflects the Chianti hills. Inside, five en-suite bedrooms sleep ten; the formal dining room seats twelve. A private gym faces the vineyard. Olive oil and wine from the adjacent estate are stocked on arrival."
+    },
+    "amenities": [
+      "PrivatePool", "HotTub", "Gym", "FullKitchen", "DishWasher", "WashingMachine",
+      "Dryer", "AirConditioning", "Heating", "Wifi", "InternetBroadband", "SmartTV",
+      "Garden", "Barbecue", "GarageParking", "SmokeDetector", "CarbonMonoxideDetector"
+    ],
+    "image_urls": [],
+    "reviews": [
+      "The most beautiful property we have ever stayed in. The infinity pool at sunset is something I will remember for the rest of my life.",
+      "Every detail was considered — from the estate's own olive oil in the kitchen to the linen quality. Nothing felt like an afterthought.",
+      "Five couples, ten people, and not a single complaint. The gym was a bonus we hadn't expected to use but did every morning.",
+      "The hot tub on the lower terrace was a joy in the cool evenings. Chianti views by day, stars overhead by night.",
+      "Staff met us at the gate, gave a full tour, and left us entirely in peace. That is exactly what luxury should feel like.",
+      "The kitchen is so well equipped we cooked almost every meal — including a five-course dinner for ten. Remarkable space."
+    ],
+    "num_of_reviews": 6,
+    "average_review_score": 4.97,
+    "rental_info": {"max_guests": 10, "bedrooms": 5, "bathrooms": 5},
+    "location": {"city": "Greve in Chianti", "country": "Italy", "latitude": 43.5839, "longitude": 11.3148},
+    "policies": {
+      "cancellation_policy": "Free cancellation up to 60 days before check-in. Within 60 days, 50% refund only.",
+      "payment_schedule": "30% deposit at booking; 70% due 60 days before arrival.",
+      "damage_deposit": "€2,000 deposit required, returned within 14 days of check-out."
+    },
+    "house_rules": {"check_in_time": "4 PM", "check_out_time": "10 AM"}
+  },
+  {
+    "property_id": 4,
+    "property_name": "Studio Flores",
+    "property_type": "NormalApartment",
+    "description": {
+      "name": "Studio Flores",
+      "headline": "Clean, quiet studio in central Porto.",
+      "description": "Ground-floor studio in a converted 1930s building, ten minutes on foot from the Ribeira waterfront. The bathroom was refurbished in 2022. There is a small kitchen area with a microwave and fridge. Laundry is shared, coin-operated, one floor up. The neighbourhood is residential — no bars directly outside."
+    },
+    "amenities": ["Wifi", "Heating", "Microwave", "BathroomAndLaundry"],
+    "image_urls": [],
+    "reviews": [
+      "Clean and exactly as described. Bed was comfortable, shower pressure was good.",
+      "Location is great for the price. Quiet street, easy walk to the waterfront.",
+      "The shared laundry was a bit inconvenient but I knew that going in. No complaints otherwise."
+    ],
+    "num_of_reviews": 3,
+    "average_review_score": 4.1,
+    "rental_info": {"max_guests": 2, "bedrooms": 1, "bathrooms": 1},
+    "location": {"city": "Porto", "country": "Portugal", "latitude": 41.1496, "longitude": -8.6109},
+    "policies": {
+      "cancellation_policy": "Free cancellation up to 48 hours before check-in.",
+      "payment_schedule": "Full payment at booking.",
+      "damage_deposit": null
+    },
+    "house_rules": {"check_in_time": "3 PM", "check_out_time": "11 AM"}
+  },
+  {
+    "property_id": 5,
+    "property_name": "Ceiba Canopy Treehouse",
+    "property_type": "Cottage",
+    "description": {
+      "name": "Ceiba Canopy Treehouse",
+      "headline": "Off-grid solar-powered treehouse suspended in the Costa Rican rainforest canopy.",
+      "description": "The Ceiba Treehouse sits 9 metres above the forest floor in a centuries-old ceiba tree, reached by a rope-and-plank bridge. Power comes from roof-mounted solar panels; hot water from a solar thermal tank. There is no air conditioning — the canopy breeze keeps the platform comfortable. A wood-fired grill sits on the lower deck. Howler monkeys and toucans are regular visitors. WiFi signal is modest but functional."
+    },
+    "amenities": ["Wifi", "Barbecue", "Balcony", "SmokeDetector", "CarbonMonoxideDetector"],
+    "image_urls": [],
+    "reviews": [
+      "Nothing prepares you for waking up in the canopy. Howler monkeys at 5am, but somehow that was the best part.",
+      "The solar hot water works — we had warm showers every morning despite expecting otherwise.",
+      "This is not for everyone. No AC, the bridge is steep, wildlife is VERY present. For us it was perfect."
+    ],
+    "num_of_reviews": 3,
+    "average_review_score": 4.6,
+    "rental_info": {"max_guests": 2, "bedrooms": 1, "bathrooms": 1},
+    "location": {"city": "La Fortuna", "country": "Costa Rica", "latitude": 10.4683, "longitude": -84.6427},
+    "policies": {
+      "cancellation_policy": "50% refund if cancelled more than 30 days before check-in.",
+      "payment_schedule": "Full payment at booking.",
+      "damage_deposit": null
+    },
+    "house_rules": {"check_in_time": "2 PM", "check_out_time": "11 AM"}
+  },
+  {
+    "property_id": 6,
+    "property_name": "Sunridge Beach House",
+    "property_type": "Villa",
+    "description": {
+      "name": "Sunridge Beach House",
+      "headline": "Beachfront home with private pool, 30 seconds from the Gulf of Mexico.",
+      "description": ""
+    },
+    "amenities": [
+      "PrivatePool", "Wifi", "AirConditioning", "FullKitchen",
+      "DishWasher", "WashingMachine", "Barbecue", "FreeParking", "SmokeDetector"
+    ],
+    "image_urls": [],
+    "reviews": [
+      "The pool is great and the beach is literally steps away. We couldn't have asked for a better location.",
+      "Huge kitchen, everything you need. The kids loved the pool and we loved the beach.",
+      "Very easy check-in, spotlessly clean, comfortable beds. Would recommend without hesitation.",
+      "Parking on-site was a huge plus. The whole place felt private despite being on a popular stretch of coast."
+    ],
+    "num_of_reviews": 4,
+    "average_review_score": 4.75,
+    "rental_info": {"max_guests": 8, "bedrooms": 3, "bathrooms": 2},
+    "location": {"city": "Destin", "country": "United States", "latitude": 30.3935, "longitude": -86.4958},
+    "policies": {
+      "cancellation_policy": "Free cancellation up to 30 days before check-in.",
+      "payment_schedule": "50% at booking, 50% due 30 days before arrival.",
+      "damage_deposit": "$500 refundable deposit."
+    },
+    "house_rules": {"check_in_time": "4 PM", "check_out_time": "10 AM"}
+  },
+  {
+    "property_id": 7,
+    "property_name": "Keizersgracht Canal Penthouse",
+    "property_type": "NormalApartment",
+    "description": {
+      "name": "Keizersgracht Canal Penthouse",
+      "headline": "A top-floor apartment with a private roof terrace above Amsterdam's UNESCO canal ring.",
+      "description": "<p>On the top two floors of a 17th-century canal house on the Keizersgracht, this apartment opens directly onto a <strong>private roof terrace</strong> with unobstructed views of the canal ring and the Westerkerk tower.</p>\n<ul>\n  <li>Two bedrooms, each with a canal-facing window</li>\n  <li>Open kitchen with integrated appliances and a Nespresso machine</li>\n  <li>Bathroom refurbished 2023 — rainfall shower, heated floors</li>\n  <li>Roof terrace furniture, outdoor heater, and planters included</li>\n</ul>\n<p>The building has no lift — there are 52 steep steps, typical of historic Amsterdam houses. Luggage assistance is available on request.</p>"
+    },
+    "amenities": [
+      "Balcony", "Wifi", "InternetBroadband", "Heating", "SmartTV",
+      "CoffeeMaker", "Refrigerator", "DishWasher", "WashingMachine", "SmokeDetector"
+    ],
+    "image_urls": [],
+    "reviews": [
+      "The terrace is the whole point — we ate every meal out there. Canal views are jaw-dropping.",
+      "The stairs are real, steep, and many. We managed but worth knowing if you have heavy luggage or mobility concerns.",
+      "Lovely flat, great location, very quiet at night for central Amsterdam. The heated bathroom floor is a small but appreciated touch.",
+      "We sat on the terrace with wine every evening watching the canal boats. Absolutely the right choice."
+    ],
+    "num_of_reviews": 4,
+    "average_review_score": 4.82,
+    "rental_info": {"max_guests": 4, "bedrooms": 2, "bathrooms": 1},
+    "location": {"city": "Amsterdam", "country": "Netherlands", "latitude": 52.3705, "longitude": 4.8963},
+    "policies": {
+      "cancellation_policy": "Free cancellation up to 7 days before check-in.",
+      "payment_schedule": "Full payment at booking.",
+      "damage_deposit": "€300 deposit required."
+    },
+    "house_rules": {"check_in_time": "3 PM", "check_out_time": "11 AM"}
+  },
+  {
+    "property_id": 8,
+    "property_name": "Domaine des Lavandes",
+    "property_type": "Cottage",
+    "description": {
+      "name": "Domaine des Lavandes",
+      "headline": "A tranquil stone farmhouse in the heart of Burgundy's wine country.",
+      "description": "Domaine des Lavandes is a 19th-century limestone farmhouse on 3 hectares of vineyard and lavender field at the foot of the Côte de Nuits. The property is surrounded by working vines; in summer, lavender rows border the western terrace. The farmhouse sleeps six across three bedrooms. A wood-burning stove heats the living room; the kitchen is fully equipped for long stays. The nearest village is 2km; absolute quiet after 8pm."
+    },
+    "amenities": [
+      "FullKitchen", "Wifi", "Heating", "Garden", "Barbecue",
+      "FreeParking", "WashingMachine", "Refrigerator"
+    ],
+    "image_urls": [],
+    "reviews": [
+      "Beautiful farmhouse, but the 'lavender fields' mentioned are now a construction site — the scent is concrete dust, not lavender. Still a lovely property.",
+      "The area was under construction during our stay. Machinery started at 7am and ran until 6pm. Not the peaceful retreat we expected from the description.",
+      "Not as quiet as advertised. There is a new bypass being built about 400 metres away. Road noise was constant and particularly loud at night when wind came from the east.",
+      "Gorgeous house, great kitchen, comfortable beds. We enjoyed it despite the noise — but go in with realistic expectations, not the description's promise of absolute silence."
+    ],
+    "num_of_reviews": 4,
+    "average_review_score": 3.6,
+    "rental_info": {"max_guests": 6, "bedrooms": 3, "bathrooms": 2},
+    "location": {"city": "Nuits-Saint-Georges", "country": "France", "latitude": 47.1321, "longitude": 4.9463},
+    "policies": {
+      "cancellation_policy": "Free cancellation up to 21 days before check-in.",
+      "payment_schedule": "50% at booking, 50% due 30 days before check-in.",
+      "damage_deposit": "€400 deposit required."
+    },
+    "house_rules": {"check_in_time": "5 PM", "check_out_time": "10 AM"}
+  },
+  {
+    "property_id": 9,
+    "property_name": "Aiguille Chalet",
+    "property_type": "Villa",
+    "description": {
+      "name": "Aiguille Chalet",
+      "headline": "Ski-in ski-out chalet with fireplace and direct Mont Blanc views, Chamonix valley.",
+      "description": "Aiguille Chalet sits directly on the Brévent ski run, 80 metres from the gondola station. Eight guests sleep across four bedrooms; the main living room is dominated by a floor-to-ceiling stone fireplace and a wall of south-facing glass framing the Aiguille du Midi. A private hot tub sits on the south-facing deck. The kitchen is fully equipped; a ski storage room and boot dryer are on the ground floor. The building dates from 1978 and was comprehensively renovated in 2019."
+    },
+    "amenities": [
+      "Fireplace", "HotTub", "Wifi", "Heating", "FullKitchen", "DishWasher",
+      "WashingMachine", "SmartTV", "FreeParking", "GarageParking",
+      "SmokeDetector", "CarbonMonoxideDetector"
+    ],
+    "image_urls": [],
+    "reviews": [
+      "We skied in and out every single day. The convenience is genuinely life-changing — no boots in the car, no shuttle.",
+      "The fireplace is the heart of the chalet. We spent every evening there with wine and cheese. Views through the glass are extraordinary.",
+      "Hot tub after a day on the mountain is not optional. Perfect temperature, perfect views.",
+      "Everything about this chalet is exactly right. The renovation quality is high — nothing felt dated or patched.",
+      "The boot dryer alone saved us every morning. Thoughtful touches throughout."
+    ],
+    "num_of_reviews": 5,
+    "average_review_score": 4.94,
+    "rental_info": {"max_guests": 8, "bedrooms": 4, "bathrooms": 3},
+    "location": {"city": "Chamonix-Mont-Blanc", "country": "France", "latitude": 45.9237, "longitude": 6.8694},
+    "policies": {
+      "cancellation_policy": null,
+      "payment_schedule": null,
+      "damage_deposit": null
+    },
+    "house_rules": {"check_in_time": "5 PM", "check_out_time": "10 AM"}
+  },
+  {
+    "property_id": 10,
+    "property_name": "Apartament Wawel",
+    "property_type": "NormalApartment",
+    "description": {
+      "name": "Apartament Wawel",
+      "headline": "A bright two-bedroom apartment in Kraków's Old Town, 4 minutes from Wawel Castle.",
+      "description": "Located on ulica Grodzka, the apartment is four minutes on foot from Wawel Castle and seven minutes from the main market square, Rynek Główny. The building dates from the 16th century; the apartment itself was refurbished in 2021. Two bedrooms sleep four; the kitchen is fully equipped with dishwasher and washing machine. The living room faces the inner courtyard — no street noise. Air conditioning was added in 2023."
+    },
+    "amenities": [
+      "Wifi", "Heating", "AirConditioning", "FullKitchen",
+      "WashingMachine", "Refrigerator", "SmartTV", "DishWasher"
+    ],
+    "image_urls": [],
+    "reviews": [
+      "The location is extraordinary — we walked to everything. Wawel is visible from the end of the street.",
+      "Quiet courtyard-facing apartment, which we appreciated after noisy hotels. Clean and well-equipped.",
+      "Ulica Grodzka is a beautiful street. The apartment itself is modest but perfectly comfortable for four people.",
+      "Air conditioning was essential in July. Good that it was added recently — the old part of the city can be very warm."
+    ],
+    "num_of_reviews": 4,
+    "average_review_score": 4.5,
+    "rental_info": {"max_guests": 4, "bedrooms": 2, "bathrooms": 1},
+    "location": {"city": "Kraków", "country": "Poland", "latitude": 50.0540, "longitude": 19.9353},
+    "policies": {
+      "cancellation_policy": "Free cancellation up to 72 hours before check-in.",
+      "payment_schedule": "Full payment at booking.",
+      "damage_deposit": "200 PLN refundable security deposit."
+    },
+    "house_rules": {"check_in_time": "3:30 PM", "check_out_time": "11 AM"}
+  }
+]

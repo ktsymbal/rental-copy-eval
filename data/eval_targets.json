@@ -1,0 +1,52 @@
+[
+  {
+    "property_id": 1,
+    "archetype": "dense",
+    "mention_keys": ["rooftop pool", "panoramic city views", "sleeps 10", "next to Barceloneta beach"]
+  },
+  {
+    "property_id": 2,
+    "archetype": "sparse",
+    "mention_keys": ["Cornish coast", "sleeps 4", "two-bedroom cottage"]
+  },
+  {
+    "property_id": 3,
+    "archetype": "luxury",
+    "mention_keys": ["private infinity pool", "Chianti vineyard setting", "private hot tub", "sleeps 10"]
+  },
+  {
+    "property_id": 4,
+    "archetype": "budget",
+    "mention_keys": ["Ribeira waterfront", "central Porto", "sleeps 2"]
+  },
+  {
+    "property_id": 5,
+    "archetype": "niche",
+    "mention_keys": ["off-grid solar-powered treehouse", "rainforest canopy", "sleeps 2"]
+  },
+  {
+    "property_id": 6,
+    "archetype": "no-description",
+    "mention_keys": ["beachfront access", "private pool", "sleeps 8"]
+  },
+  {
+    "property_id": 7,
+    "archetype": "html-rich",
+    "mention_keys": ["private roof terrace", "UNESCO canal ring views", "sleeps 4"]
+  },
+  {
+    "property_id": 8,
+    "archetype": "conflicting-reviews",
+    "mention_keys": ["Burgundy wine country", "stone farmhouse", "sleeps 6", "lavender and vineyard setting"]
+  },
+  {
+    "property_id": 9,
+    "archetype": "missing-policies",
+    "mention_keys": ["ski-in ski-out", "stone fireplace", "Mont Blanc views", "private hot tub"]
+  },
+  {
+    "property_id": 10,
+    "archetype": "international-edge",
+    "mention_keys": ["Kraków Old Town", "Wawel Castle proximity", "sleeps 4"]
+  }
+]
